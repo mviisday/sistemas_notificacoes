@@ -1,0 +1,57 @@
+@startuml
+skinparam classAttributeIconSize 0
+class Notification {
+  +recipient: str
+  +subject: str
+  +message: str
+}
+interface NotificationChannel {
+  +send(notification: Notification): bool
+}
+class EmailAdapter {
+  -provider: LegacyEmailProvider
+  +send(notification: Notification): bool
+}
+class SmsAdapter {
+  -gateway: SmsGateway
+  +send(notification: Notification): bool
+}
+class PushAdapter {
+  -platform: PushPlatform
+  +send(notification: Notification): bool
+}
+interface NotificationCreator {
+  +create_channel(): NotificationChannel
+  +notify(notification: Notification): bool
+}
+class EmailCreator
+class SmsCreator
+class PushCreator
+class NotificationService {
+  -creators: dict
+  +send(channel_name: str, notification: Notification): bool
+}
+class LegacyEmailProvider {
+  +dispatch_email(address: str, title: str, body: str): bool
+}
+class SmsGateway {
+  +transmit(phone_number: str, text: str): bool
+}
+class PushPlatform {
+  +publish(device_token: str, heading: str, content: str): bool
+}
+NotificationChannel <|.. EmailAdapter
+NotificationChannel <|.. SmsAdapter
+NotificationChannel <|.. PushAdapter
+NotificationCreator <|.. EmailCreator
+NotificationCreator <|.. SmsCreator
+NotificationCreator <|.. PushCreator
+EmailAdapter --> LegacyEmailProvider : adapta
+SmsAdapter --> SmsGateway : adapta
+PushAdapter --> PushPlatform : adapta
+EmailCreator ..> EmailAdapter : cria
+SmsCreator ..> SmsAdapter : cria
+PushCreator ..> PushAdapter : cria
+NotificationService --> NotificationCreator : seleciona
+NotificationChannel ..> Notification : recebe
+@enduml

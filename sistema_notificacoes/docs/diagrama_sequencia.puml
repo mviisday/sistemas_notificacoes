@@ -1,0 +1,18 @@
+@startuml
+actor Usuario
+participant "NotificationService" as Service
+participant "EmailCreator" as Factory
+participant "EmailAdapter" as Adapter
+participant "LegacyEmailProvider" as Provider
+Usuario -> Service: send("email", notification)
+Service -> Service: localizar creator
+Service -> Factory: notify(notification)
+Factory -> Factory: create_channel()
+Factory --> Service: EmailAdapter
+Factory -> Adapter: send(notification)
+Adapter -> Provider: dispatch_email(address,title,body)
+Provider --> Adapter: true/false
+Adapter --> Factory: resultado
+Factory --> Service: resultado
+Service --> Usuario: resultado do envio
+@enduml
